@@ -37,3 +37,13 @@ From a superficial glance, the HDMI-RX, display engine, h.264 encoding sections 
 The cheapest board with HDMI-RX is the OKDO / Radxa Rock 5B with 4GiB RAM, is just under 155EUR at [rs-components](https://de.rs-online.com/web/p/rock-sbc-platinen/2563915) and at [conrad.de](https://www.conrad.de/de/p/radxa-rs119-d4p1-rock-5-b-4-gb-8-x-2-4-ghz-2998493.html)
 
 One board that will help with both ethernet switch hardware development and balanced audio hardware development is [the Firefly ROC-RK3588-PC](https://en.t-firefly.com/product/industry/rocrk3588pc). It's a SOM on a base-board, which has a PCI-E 16x style edge connector which exposes (amongst many others) one RGMII interface and 2 mic channels and 2 headphone channels, and several voltages. It should be very doable to create a mezzanine style board with our desired hardware feature using an [amphenol 10146027-A40110LF](https://www.mouser.de/ProductDetail/Amphenol-FCI/10146027-A40110LF?qs=rrS6PyfT74c8ZXtVBgtVWQ%3D%3D). It can only be really be bought from the firefly store directly though.
+
+# Driver support
+
+Below is a superficial view of the important (for us) bits and its current development status.
+
+- HDMI-RX [is on its way to be merged](https://gitlab.collabora.com/hardware-enablement/rockchip-3588/linux/-/merge_requests/21). Audio is still missing it seems. As usual, mileage will vary.
+- hw encoding should be possible through [Rockchip's "MPP"](https://github.com/rockchip-linux/mpp) and the respective downstream kernel side "support" in the [rockchip-linux kernel tree](https://github.com/rockchip-linux/kernel/tree/develop-5.10/drivers/video/rockchip/mpp). No blobs, not part of V4L or the kernel (properly), and definitely not upstream.
+- display will be an untested mess when it comes to strange colour formats and overlays.
+
+Nothing impossible here, no REing needed, there will just be a lot of issues we will run into.
