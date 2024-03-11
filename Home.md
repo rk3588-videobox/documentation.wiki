@@ -38,7 +38,7 @@ One board that will help with both ethernet switch hardware development and bala
 
 From a superficial glance, the HDMI-RX, display engine, h.264 encoding sections seem very complete, but an order of magnitude more complex than the hw on A20.
 
-# Open source hw support
+# Open source support
 
 Below is a superficial view of the important (for us) bits and its current development status.
 
@@ -48,7 +48,7 @@ Below is a superficial view of the important (for us) bits and its current devel
 
 Comparatively (to the A20) it first seems relatively straight-forward and no REing is supposedly needed for our use-case, there will just be a lot of issues we will run into left and right. And we might want to put h.264/h.265 encoding into V4L proper.
 
-# Balanced audio with 48V phantom power.
+# Balanced audio with 48V phantom power
 
 The Sennheiser AVX microphones need 48V phantom power so they power on/off automatically when "the camera" is turned on/off.
 
