@@ -47,3 +47,13 @@ Below is a superficial view of the important (for us) bits and its current devel
 - display will be an untested mess when it comes to strange colour formats and overlays.
 
 Nothing impossible here, no REing needed, there will just be a lot of issues we will run into.
+
+# Balanced audio with 48V phantom power.
+
+The Sennheiser AVX microphones need 48V phantom power so they power on/off automatically when "the camera" is turned on/off.
+
+We can achieve balanced audio by just attaching the requisite balanced line drivers and receivers, and peripheral support to the headphone output and mic output on the PCI-Express 16x connector of the FireFly board. There is a [THAT Corp design note](https://github.com/rk3588-videobox/documentation/blob/master/audio/thatcorp/dn140.pdf) describing possible setups, even with phantom power.
+
+Both the Radxa as the Firefly have no built in analog audio in or out and depend on [ES8316](http://everest-semi.com/pdf/ES8316%20PB.pdf), respectively, [ES8388](https://dl.radxa.com/rock2/docs/hw/ds/ES8388%20user%20Guide.pdf) audio codecs. Both have 2 ADC and 2 DACs and thus provide 2 channel input and 2 channel output.
+
+We could just replace these chips with a 4 ADC and 4 DAC devices, like the [Asahi Kasei](https://www.mouser.de/datasheet/2/1431/ak4619vn_en_datasheet-3010069.pdf) codec, and get 4 microphones attached.
