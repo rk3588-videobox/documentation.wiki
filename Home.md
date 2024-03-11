@@ -26,19 +26,19 @@ One UHD frame (3840x2160) at either RGB888/RGB8888 measures in at either 24.3 or
 
 Using RGB888 saves us 486MiB per second in a lot of for all blocks involved, We also save about 486MiB worth of RAM.
 
-# Available hw documentation
-
-[The Technical Reference Manual is available](https://github.com/FanX-Tek/rk3588-TRM-and-Datasheet) as 2 massive and rather complete documents. Git clone this as you read this wiki page, if you have not done so already.
-
-From a superficial glance, the HDMI-RX, display engine, h.264 encoding sections seem very complete, but an order of magnitude more complex than the hw on A20.
-
 # Available hardware
 
 The cheapest board with HDMI-RX is the OKDO / Radxa Rock 5B with 4GiB RAM, is just under 155EUR at [rs-components](https://de.rs-online.com/web/p/rock-sbc-platinen/2563915) and at [conrad.de](https://www.conrad.de/de/p/radxa-rs119-d4p1-rock-5-b-4-gb-8-x-2-4-ghz-2998493.html)
 
 One board that will help with both ethernet switch hardware development and balanced audio hardware development is [the Firefly ROC-RK3588-PC](https://en.t-firefly.com/product/industry/rocrk3588pc). It's a SOM on a base-board, which has a PCI-E 16x style edge connector which exposes (amongst many others) one RGMII interface and 2 mic channels and 2 headphone channels, and several voltages. It should be very doable to create a mezzanine style board with our desired hardware feature using an [amphenol 10146027-A40110LF](https://www.mouser.de/ProductDetail/Amphenol-FCI/10146027-A40110LF?qs=rrS6PyfT74c8ZXtVBgtVWQ%3D%3D). It can only be really be bought from the firefly store directly though.
 
-# Driver support
+# Available hw documentation
+
+[The Technical Reference Manual is available](https://github.com/FanX-Tek/rk3588-TRM-and-Datasheet) as 2 massive and rather complete documents. Git clone this as you read this wiki page, if you have not done so already.
+
+From a superficial glance, the HDMI-RX, display engine, h.264 encoding sections seem very complete, but an order of magnitude more complex than the hw on A20.
+
+# Open source hw support
 
 Below is a superficial view of the important (for us) bits and its current development status.
 
@@ -46,7 +46,7 @@ Below is a superficial view of the important (for us) bits and its current devel
 - hw encoding should be possible through [Rockchip's "MPP"](https://github.com/rockchip-linux/mpp) and the respective downstream kernel side "support" in the [rockchip-linux kernel tree](https://github.com/rockchip-linux/kernel/tree/develop-5.10/drivers/video/rockchip/mpp). No blobs, not part of V4L or the kernel (properly), and definitely not upstream.
 - display will be an untested mess when it comes to strange colour formats and overlays.
 
-Nothing impossible here, no REing needed, there will just be a lot of issues we will run into.
+Comparatively (to the A20) it first seems relatively straight-forward and no REing is supposedly needed for our use-case, there will just be a lot of issues we will run into left and right. And we might want to put h.264/h.265 encoding into V4L proper.
 
 # Balanced audio with 48V phantom power.
 
@@ -56,4 +56,4 @@ We can achieve balanced audio by just attaching the requisite balanced line driv
 
 Both the Radxa as the Firefly have no built in analog audio in or out and depend on [ES8316](http://everest-semi.com/pdf/ES8316%20PB.pdf), respectively, [ES8388](https://dl.radxa.com/rock2/docs/hw/ds/ES8388%20user%20Guide.pdf) audio codecs. Both have 2 ADC and 2 DACs and thus provide 2 channel input and 2 channel output.
 
-We could just replace these chips with a 4 ADC and 4 DAC devices, like the [Asahi Kasei](https://www.mouser.de/datasheet/2/1431/ak4619vn_en_datasheet-3010069.pdf) codec, and get 4 microphones attached.
+We could just replace these chips with a 4 ADC and 4 DAC devices, like the [Asahi Kasei](https://www.mouser.de/datasheet/2/1431/ak4619vn_en_datasheet-3010069.pdf) codec, and get 4 microphones attached. The RK3588 has 4 I2S blocks, 2 with 8 in and out, and 2 with 2 in and out, we are an actual order of magnitude overprovisioned there.
