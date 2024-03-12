@@ -57,3 +57,21 @@ We can achieve balanced audio by just attaching the requisite balanced line driv
 Both the Radxa as the Firefly have no built in analog audio in or out and depend on [ES8316](http://everest-semi.com/pdf/ES8316%20PB.pdf), respectively, [ES8388](https://dl.radxa.com/rock2/docs/hw/ds/ES8388%20user%20Guide.pdf) audio codecs. Both have 2 ADC and 2 DACs and thus provide 2 channel input and 2 channel output.
 
 We could just replace these chips with a 4 ADC and 4 DAC devices, like the [Asahi Kasei AK4619](https://www.mouser.de/datasheet/2/1431/ak4619vn_en_datasheet-3010069.pdf) codec, and get 4 microphones attached. The RK3588 has 4 I2S blocks, 2 with 8 in and out, and 2 with 2 in and out, we are an actual order of magnitude overprovisioned there.
+
+# Comparison to A20 Videobox
+
+## Advantages
+
+* Ooomph.
+* UHD versus FullHD.
+* USB3.0 and NVMe.
+* Massive I2S capabilities, so we can choose a codec with our specs.
+
+## Disadvantages
+
+* No pre-existing OSHW designs, so virtually no chance for OSHW.
+* This also means that an external device maker has to produce a device for us, or sell it as part of its own portfolio.
+* Much more expensive device overal.
+* Will need active cooling.
+* No direct audio, so extra latency.
+* Software support should be okish, but remains to be seen.
