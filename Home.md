@@ -40,7 +40,7 @@ One board that will help with both ethernet switch hardware development and bala
 
 # Available hw documentation
 
-[The Technical Reference Manual is available](https://github.com/FanX-Tek/rk3588-TRM-and-Datasheet) as 2 massive and rather complete documents. Git clone this as you read this wiki page, if you have not done so already.
+[The Technical Reference Manual is available](https://github.com/FanX-Tek/rk3588-TRM-and-Datasheet) as 2 massive and rather complete documents.
 
 From a superficial glance, the HDMI-RX, display engine, h.264/h.265 encoding sections seem very complete, but the hardware seems an order of magnitude more complex than the hw on A20.
 
