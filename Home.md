@@ -8,6 +8,7 @@ We are looking into developing a Rockchip RK3588 conference capture solution.
 - Gigabit managed ethernet switch connected to 1 RGMII and MDIO.
 - 2 channels balanced audio in, through 2 XLR connectors, with a 3.5mm socket connector nearby. Needs 48V phantom power.
 - 2 channels balanced audio out, through 2 XLR connectors, with a 3.5mm socket connector nearby.
+- Status display as a panel, attached to the case. Should have uptime, network info, audio volumes, and at least scaled down keyframes from the captured stream.
 - 4GiB RAM is enough (see memory use calculation).
 - 16GiB eMMC should be enough for the fs.
 - SD-Card slot for video/audio local storage.
@@ -17,10 +18,12 @@ We are looking into developing a Rockchip RK3588 conference capture solution.
 - Overlays on display engine, so that time-remaining, zombie-attack-mode and other things can be displayed independently of the hdmi-rx stream.
 - h.265 encoding, saves a lot of space and bandwidth if the hw is able to do it.
 - NVMe as an M2-2282. Fast bulk storage for raw h.264/h.265 video and audio.
-- Panel for status display and monitoring, perhaps touch, perhaps some buttons to handle a menu system, in which case a touchscreen is superfluous and the panel can be better protected.
+- Either a touchscreen, or perhaps some buttons to handle a menu system. The latter would mean that the display panel could be better protected.
 - Wifi, dual channel: so the network people can monitor the wifi functionality in the devrooms.
 - Smallish internal battery.
 - Exposing the other Gigabit Ethernet port will not go amiss.
+- Sturdy aluminium case, so the whole device can withstand some abuse at conferences.
+- RS485 exposed as DMX-512 5-pin XLR, through 2 external rs485 controllers.
 
 ## Memory use calculation
 
@@ -32,7 +35,7 @@ Since the VEPU580 encoding engine in the RK5388 can handle RGB888 natively and d
 
 Using RGB888 saves us a quarter of the bandwidth (486MiBps) out of the HDMI-RX engine and on the AXI bus, and memory bandwidth. We also save about 506MiB worth of RAM. Then, we save the same memory bandwidth hit when streaming out to one pipeline of the display engine. If we have a status display with the stream in the background, we will save this memory bandwidth again, if we scale down on the fly for the status display then it becomes much worse still. So being able to use RGB888 throughout is a big bonus.
 
-# Available hardware
+# Available development/test hardware
 
 The cheapest board with HDMI-RX is the OKDO / Radxa Rock 5B with 4GiB RAM, is just under 155EUR at [rs-components](https://de.rs-online.com/web/p/rock-sbc-platinen/2563915) and at [conrad.de](https://www.conrad.de/de/p/radxa-rs119-d4p1-rock-5-b-4-gb-8-x-2-4-ghz-2998493.html)
 
@@ -54,16 +57,6 @@ Below is a superficial view of the important (for us) bits and its current devel
 
 Comparatively (to the A20) it first seems relatively straight-forward and no REing is supposedly needed for our use-case, there will just be a lot of issues we will run into left and right. And we might want to put h.264/h.265 encoding into V4L proper.
 
-# Balanced audio with 48V phantom power
-
-The Sennheiser AVX microphones need 48V phantom power so they power on/off automatically when "the camera" is turned on/off.
-
-We can achieve balanced audio by just attaching the requisite balanced line drivers and receivers, and peripheral support to the headphone output and mic output on the PCI-Express 16x connector of the FireFly board. There is a [THAT Corp design note](https://github.com/rk3588-videobox/documentation/blob/master/audio/thatcorp/dn140.pdf) describing possible setups, even with phantom power.
-
-Both the Radxa as the Firefly have no built in analog audio in or out and depend on [ES8316](http://everest-semi.com/pdf/ES8316%20PB.pdf), respectively, [ES8388](https://dl.radxa.com/rock2/docs/hw/ds/ES8388%20user%20Guide.pdf) audio codecs. Both have 2 ADC and 2 DACs and thus provide 2 channel input and 2 channel output.
-
-We could just replace these chips with a 4 ADC and 4 DAC devices, like the [Asahi Kasei AK4619](https://www.mouser.de/datasheet/2/1431/ak4619vn_en_datasheet-3010069.pdf) codec, and get 4 microphones attached. The RK3588 has 4 I2S blocks, 2 with 8 in and out, and 2 with 2 in and out, we are an actual order of magnitude overprovisioned there.
-
 # Comparison to A20 Videobox
 
 ## Advantages
@@ -82,3 +75,18 @@ We could just replace these chips with a 4 ADC and 4 DAC devices, like the [Asah
 * Will need active cooling.
 * No direct audio, so extra latency.
 * Software support should be okish, but remains to be seen.
+
+# Balanced audio with 48V phantom power
+
+The Sennheiser AVX microphones need 48V phantom power so they power on/off automatically when "the camera" is turned on/off.
+
+We can achieve balanced audio by just attaching the requisite balanced line drivers and receivers, and peripheral support to the headphone output and mic output on the PCI-Express 16x connector of the FireFly board. There is a [THAT Corp design note](https://github.com/rk3588-videobox/documentation/blob/master/audio/thatcorp/dn140.pdf) describing possible setups, even with phantom power.
+
+Both the Radxa as the Firefly have no built in analog audio in or out and depend on [ES8316](http://everest-semi.com/pdf/ES8316%20PB.pdf), respectively, [ES8388](https://dl.radxa.com/rock2/docs/hw/ds/ES8388%20user%20Guide.pdf) audio codecs. Both have 2 ADC and 2 DACs and thus provide 2 channel input and 2 channel output.
+
+We could just replace these chips with a 4 ADC and 4 DAC devices, like the [Asahi Kasei AK4619](https://www.mouser.de/datasheet/2/1431/ak4619vn_en_datasheet-3010069.pdf) codec, and get 4 microphones attached. The RK3588 has 4 I2S blocks, 2 with 8 in and out, and 2 with 2 in and out, we are an actual order of magnitude overprovisioned there.
+
+# DMX-512
+Adding a dual-channel DMX-512 port (5-pin XLR) might further increase the customer base of this device.
+
+The opendmx device is basically a FTDI usb-to-parallel converter attached to a maxim (now Analog devices) RS485 transceiver. Investigate whether we can use one of the many built in UARTs, or other IO for this. Worst case scenario, we attach this to a usb bus.
