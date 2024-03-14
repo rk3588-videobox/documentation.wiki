@@ -17,6 +17,7 @@ We are looking into developing a Rockchip RK3588 conference capture solution.
 ## Nice to have
 - Overlays on display engine, so that time-remaining, zombie-attack-mode and other things can be displayed independently of the hdmi-rx stream.
 - h.265 encoding, saves a lot of space and bandwidth if the hw is able to do it.
+- 4 XLR inputs, so more than two speakers can be catered for.
 - NVMe as an M2-2282. Fast bulk storage for raw h.264/h.265 video and audio.
 - Either a touchscreen, or perhaps some buttons to handle a menu system. The latter would mean that the display panel could be better protected.
 - Wifi, dual channel: so the network people can monitor the wifi functionality in the devrooms.
@@ -31,9 +32,22 @@ One UHD frame (3840x2160) at either RGB888/RGB8888 measures in at either 24.3 or
 
 For display, 3 buffers will at least have to be used, but the display engine does RGB888 natively.
 
-Since the VEPU580 encoding engine in the RK5388 can handle RGB888 natively and does YUV conversion internally, we do not need an extra block in there for handling nv12 conversion. We do need to budget for at least two groups of pictures being occupied by the video encoder. So twice 30 frames. So all in all, we should be able to handle 64frames at 24.3MiB is just over 1.519GiB.us.
+Since the VEPU580 encoding engine in the RK5388 can handle RGB888 natively and does YUV conversion internally, we do not need an extra block in there for handling nv12 conversion. We do need to budget for at least two groups of pictures being occupied by the video encoder. So twice 30 frames.
 
-Using RGB888 saves us a quarter of the bandwidth (486MiBps) out of the HDMI-RX engine and on the AXI bus, and memory bandwidth. We also save about 506MiB worth of RAM. Then, we save the same memory bandwidth hit when streaming out to one pipeline of the display engine. If we have a status display with the stream in the background, we will save this memory bandwidth again, if we scale down on the fly for the status display then it becomes much worse still. So being able to use RGB888 throughout is a big bonus.
+So all in, we should be able to handle 64frames at 24.3MiB which is is 1518.75MiB.
+
+### Using RGB888 over (A)RGB8888
+
+For 64 frames at UHD resolution (4x the pixels of FullHD), we will use 1518.75MiB for RGB888 and 2025MiB for (A)RGB8888: a saving of 506.25MiB.
+
+Since the captured data is stored in RAM, we only calculate the RAM bandwidth used, the same bandwidth will be used on the AXI bus.
+
+For capture, at the HDMI-Rx side, at 60Hz, we use 1423.83MiBps versus 1898.44MiBps, a savings of 474.61MiBps.
+This is replicated for the HDMI out used for the projector.
+If the status display scales down, then we will have to pull a multiple of lines from memory per line shown. Otherwise, we will use the same bandwidth as before, again, if we show the stream realtime.
+For H.264 encoding, we use 30 frames per second, so 711.91MiBps versus 949.22MiBps, saving 237.30MiBps.
+
+All in all, we save 1661.14MiBps of memory/AXI bus bandwidth by being able to use RGB888 at UHD resolutions.
 
 # Available development/test hardware
 
@@ -66,15 +80,16 @@ Comparatively (to the A20) it first seems relatively straight-forward and no REi
 * USB3.0 and NVMe.
 * Massive I2S capabilities, so we can choose a codec with our specs.
 * h.265
+* Software support should be okish, but remains to be seen.
 
 ## Disadvantages
 
 * No pre-existing OSHW designs, so virtually no chance for OSHW.
 * This also means that an external device maker has to produce a device for us, or sell it as part of its own portfolio.
-* Much more expensive device overal.
+* Much more expensive device overall.
 * Will need active cooling.
 * No direct audio, so extra latency.
-* Software support should be okish, but remains to be seen.
+* A20 videobox had its driver support mostly solved for TFP401 capture.
 
 # Balanced audio with 48V phantom power
 
