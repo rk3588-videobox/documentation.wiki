@@ -25,6 +25,7 @@ We are looking into developing a Rockchip RK3588 conference capture solution.
 - Exposing the other Gigabit Ethernet port will not go amiss.
 - Sturdy aluminium case, so the whole device can withstand some abuse at conferences.
 - RS485 exposed as DMX-512 5-pin XLR, through 2 external rs485 controllers.
+- expose the second 8xI2S block with 12V, 5V and 3.3V over standard terminal headers, for an optional 16 channel in daughterboard.
 
 ## Memory use calculation
 
