@@ -30,6 +30,8 @@ We are looking into developing a Rockchip RK3588 conference capture solution.
 - Add DMX-512 support by exposing RS485 exposed as a DMX-512 5-pin XLR, through 2 external rs485 controllers.
 - Exposing the second 8xI2S block with 12V, 5V and 3.3V over standard terminal headers. This would allow for an optional 16 channel on a daughterboard, making the whole device an all in one solution for .
 
+# Memory usage and bandwidth
+
 ## Memory use calculation
 
 One UHD frame (3840x2160) at either RGB888/RGB8888 measures in at either 24.3 or 31.64MiB.
@@ -38,20 +40,24 @@ For display, 3 buffers will at least have to be used, but the display engine doe
 
 Since the VEPU580 encoding engine in the RK5388 can handle RGB888 natively and does YUV conversion internally, we do not need an extra block in there for handling nv12 conversion. We do need to budget for at least two groups of pictures being occupied by the video encoder. So twice 30 frames.
 
-So all in, we should be able to handle 64frames at 24.3MiB which is is 1518.75MiB.
+So all in, we should be able to handle 64frames at 24.3MiB which is is 1518.75MiB. or 2024.96MiB at 31.64MiB per frame. 4GiB of memory is sufficient.
 
 ### Using RGB888 over (A)RGB8888
 
-For 64 frames at UHD resolution (4x the pixels of FullHD), we will use 1518.75MiB for RGB888 and 2025MiB for (A)RGB8888: a saving of 506.25MiB.
+For 64 frames at UHD resolution (4x the pixels of FullHD), we will use 1518.75MiB for RGB888 and 2024.96MiB for (A)RGB8888: a saving of 506.21MiB.
 
 Since the captured data is stored in RAM, we only calculate the RAM bandwidth used, the same bandwidth will be used on the AXI bus.
 
-For capture, at the HDMI-Rx side, at 60Hz, we use 1423.83MiBps versus 1898.44MiBps, a savings of 474.61MiBps.
+For capture, at the HDMI-Rx side, at 60Hz, we use 1423.83MiBps versus 1898.44MiBps, saving 474.61MiBps.
 This is replicated for the HDMI out used for the projector.
-If the status display scales down, then we will have to pull a multiple of lines from memory per line shown. Otherwise, we will use the same bandwidth as before, again, if we show the stream realtime.
+If the status display is scaled down, then we will have to pull a multiple of lines from memory per line shown. Otherwise, we will use the same bandwidth as before, again, if we show the stream realtime. If we scale down, and the bandwidth goes up depending on how the hw scales, then we can always limit ourselves to keyframes.
 For H.264 encoding, we use 30 frames per second, so 711.91MiBps versus 949.22MiBps, saving 237.30MiBps.
 
-All in all, we save 1661.14MiBps of memory/AXI bus bandwidth by being able to use RGB888 at UHD resolutions. This is worth doing.
+So when we implement RGB888, we use at least 3 x 1423.83MiBps plus 711.91MiBps, for a total of 4983.40MiBps. For ARGB8888 we use 3 * 1898.44MiBps plus 949.22MiBps, for a total of 6644.54MiBps. So we save 1661.14MiBps of memory/AXI bus bandwidth by being able to use RGB888 at UHD resolutions.
+
+## LPDDR4 bandwidth: 4266MiBps per channel? -- that can't be right.
+
+When we use
 
 # Available development/test hardware
 
