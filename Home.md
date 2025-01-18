@@ -1,6 +1,6 @@
 We are looking into developing a Rockchip RK3588 conference capture solution.
 
-# Hardware requirements
+# Requirements
 
 ## Minimum requirements
 - 1 HDMI-Rx.
@@ -15,17 +15,20 @@ We are looking into developing a Rockchip RK3588 conference capture solution.
 - USB connected UART with like a CP210x/FT23x. Might make sense to make this micro-usb to keep people from trying to use it on modern hw like this.
 
 ## Nice to have
-- Overlays on display engine, so that time-remaining, zombie-attack-mode and other things can be displayed independently of the hdmi-rx stream.
+- Overlays on display engine, so that things "zombie-attack-mode" and other useful information can be displayed independently of the hdmi-rx stream.
 - h.265 encoding, saves a lot of space and bandwidth if the hw is able to do it.
 - 4 XLR inputs, so more than two speakers can be catered for.
 - NVMe as an M2-2282. Fast bulk storage for raw h.264/h.265 video and audio.
 - Either a touchscreen, or perhaps some buttons to handle a menu system. The latter would mean that the display panel could be better protected.
 - Wifi, dual channel: so the network people can monitor the wifi functionality in the devrooms.
-- Smallish internal battery.
-- Exposing the other Gigabit Ethernet port will not go amiss.
+- Smallish internal battery to handle short power outages or rewiring.
+- Exposing the other Gigabit Ethernet port will not go amiss, so the ethernet switch could be downstream, and this other port can be upstream.
 - Sturdy aluminium case, so the whole device can withstand some abuse at conferences.
-- RS485 exposed as DMX-512 5-pin XLR, through 2 external rs485 controllers.
-- expose the second 8xI2S block with 12V, 5V and 3.3V over standard terminal headers, for an optional 16 channel in daughterboard.
+
+## Extra features for an unparalleled recording/live play/streaming all-in-one machine.
+
+- Add DMX-512 support by exposing RS485 exposed as a DMX-512 5-pin XLR, through 2 external rs485 controllers.
+- Exposing the second 8xI2S block with 12V, 5V and 3.3V over standard terminal headers. This would allow for an optional 16 channel on a daughterboard, making the whole device an all in one solution for .
 
 ## Memory use calculation
 
@@ -48,7 +51,7 @@ This is replicated for the HDMI out used for the projector.
 If the status display scales down, then we will have to pull a multiple of lines from memory per line shown. Otherwise, we will use the same bandwidth as before, again, if we show the stream realtime.
 For H.264 encoding, we use 30 frames per second, so 711.91MiBps versus 949.22MiBps, saving 237.30MiBps.
 
-All in all, we save 1661.14MiBps of memory/AXI bus bandwidth by being able to use RGB888 at UHD resolutions.
+All in all, we save 1661.14MiBps of memory/AXI bus bandwidth by being able to use RGB888 at UHD resolutions. This is worth doing.
 
 # Available development/test hardware
 
@@ -68,7 +71,7 @@ Below is a superficial view of the important (for us) bits and its current devel
 
 - HDMI-RX [is on its way to be merged](https://gitlab.collabora.com/hardware-enablement/rockchip-3588/linux/-/merge_requests/21). Audio is still missing it seems. As usual, mileage will vary.
 - hw encoding should be possible through [Rockchip's "MPP"](https://github.com/rockchip-linux/mpp) and the respective downstream kernel side "support" in the [rockchip-linux kernel tree](https://github.com/rockchip-linux/kernel/tree/develop-5.10/drivers/video/rockchip/mpp). No blobs, not part of V4L or the kernel (properly), and definitely not upstream.
-- display will be an untested mess when it comes to strange colour formats and overlays.
+- display will be an untested mess when it comes to strange colour formats and overlays. We've been there with the A20 videobox project.
 
 Comparatively (to the A20) it first seems relatively straight-forward and no REing is supposedly needed for our use-case, there will just be a lot of issues we will run into left and right. And we might want to put h.264/h.265 encoding into V4L proper.
 
@@ -79,7 +82,7 @@ Comparatively (to the A20) it first seems relatively straight-forward and no REi
 * Ooomph.
 * UHD versus FullHD.
 * USB3.0 and NVMe.
-* Massive I2S capabilities, so we can choose a codec with our specs.
+* Massive I2S capabilities, so we can choose a codec which suits our specs.
 * h.265
 * Software support should be okish, but remains to be seen.
 
@@ -89,20 +92,37 @@ Comparatively (to the A20) it first seems relatively straight-forward and no REi
 * This also means that an external device maker has to produce a device for us, or sell it as part of its own portfolio.
 * Much more expensive device overall.
 * Will need active cooling.
-* No direct audio, so extra latency.
+* No direct audio, so some extra latency.
 * A20 videobox had its driver support mostly solved for TFP401 capture.
 
-# Balanced audio with 48V phantom power
+# Audio
 
-The Sennheiser AVX microphones need 48V phantom power so they power on/off automatically when "the camera" is turned on/off.
+## Balanced audio
 
-We can achieve balanced audio by just attaching the requisite balanced line drivers and receivers, and peripheral support to the headphone output and mic output on the PCI-Express 16x connector of the FireFly board. There is a [THAT Corp design note](https://github.com/rk3588-videobox/documentation/blob/master/audio/thatcorp/dn140.pdf) describing possible setups, even with phantom power.
+We can relatively easily achieve balanced audio by attaching the requisite balanced line drivers and receivers, and peripheral support to standard audio codecs. There is a [THAT Corp design note](https://github.com/rk3588-videobox/documentation/blob/master/audio/thatcorp/dn140.pdf) describing possible setups, even including phantom power.
 
-Both the Radxa as the Firefly have no built in analog audio in or out and depend on [ES8316](http://everest-semi.com/pdf/ES8316%20PB.pdf), respectively, [ES8388](https://dl.radxa.com/rock2/docs/hw/ds/ES8388%20user%20Guide.pdf) audio codecs. Both have 2 ADC and 2 DACs and thus provide 2 channel input and 2 channel output.
+## 48V phantom power
 
-We could just replace these chips with a 4 ADC and 4 DAC devices, like the [Asahi Kasei AK4619](https://www.mouser.de/datasheet/2/1431/ak4619vn_en_datasheet-3010069.pdf) codec, and get 4 microphones attached. The RK3588 has 4 I2S blocks, 2 with 8 in and out, and 2 with 2 in and out, we are an actual order of magnitude overprovisioned there.
+The Sennheiser AVX microphones (as now owned in bulk by FOSDEM) needs 48V phantom power so they power on/off automatically when "the camera" is turned on/off.
 
-# DMX-512
+Do we want to be able to control the whole phantom power supply through a gpio, or do we want to control individual channels?
+
+
+
+ the headphone output and mic output on the PCI-Express 16x connector of the FireFly board. There is a [THAT Corp design note](https://github.com/rk3588-videobox/documentation/blob/master/audio/thatcorp/dn140.pdf) describing possible setups, even with phantom power. 
+
+## Available channels
+
+Both the RK5388 has no built in analog audio in or out and depends on external codecs. The Radxa and Firefly boards use the [ES8316](http://everest-semi.com/pdf/ES8316%20PB.pdf), and [ES8388](https://dl.radxa.com/rock2/docs/hw/ds/ES8388%20user%20Guide.pdf) audio codecs. Both have 2 ADC and 2 DACs and thus provide 2 channel input and 2 channel output.
+
+We could also just replace these chips with a 4 ADC and 4 DAC devices, like the [Asahi Kasei AK4619](https://www.mouser.de/datasheet/2/1431/ak4619vn_en_datasheet-3010069.pdf) codec, and get 4 microphones attached. The RK3588 has 4 I2S blocks, 2 with 8 in and out, and 2 with 2 in and out, we are an actual order of magnitude overprovisioned there.
+
+## DMX-512
+
 Adding a dual-channel DMX-512 port (5-pin XLR) might further increase the customer base of this device.
 
 The opendmx device is basically a FTDI usb-to-parallel converter attached to a maxim (now Analog devices) RS485 transceiver. Investigate whether we can use one of the many built in UARTs, or other IO for this. Worst case scenario, we attach this to a usb bus.
+
+## Testing hardware
+
+The FireFly board exposes an abused PCI-Express 16x connector that exposes headphone and mic outputs.
