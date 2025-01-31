@@ -79,7 +79,7 @@ Comparatively (to the A20) it first seems relatively straight-forward and no REi
 
 The RK5388 needs a minimum of 2 DRAM channels at lpDDR4 speeds, so twice 4266MiBps, or 8532MiBps. We should be able to probe the DRAM controller per channel monitors to gauge bandwidth usage.
 
-Our HDMI RX block supports 3840x2160@60Hz when using HDMI-2.0, so this is our worst case scenario for bandwidth. This is RGB888 (aka, rgb 4:4:4) natively, and its DMA controller can handle both RGBA/ARGB8888 and RGB888. No FB compression is supported.
+Our HDMI RX block supports 3840x2160@60Hz when using HDMI-2.0, so this is our worst case scenario for bandwidth. This is RGB888 (aka, rgb 4:4:4) natively, and its DMA controller can handle both RGBA/ARGB8888 and RGB888. No FB compression is supported. This is a big bummer, as all other engines and memory size and bandwidth usage could have been vastly improved.
 
 The display engine does RGBA/ARGB8888 and RGB888 natively, and can handle FB compression. We usually want an RGBx8888 native framebuffer, but we can have always have overlays with RGB888.
 
@@ -87,7 +87,7 @@ The VEPU580 encoding engine in the RK5388 can handle RGB888 natively and does YU
 
 It might make sense to go RGB888 all the way, as it saves us 25% space and memory bandwidth for no loss in fidelity, but it is usually a colour format that goes untested.
 
-Since the HDMIRX does not do FBC, we need to first try our usecase without FBC. If we run into bandwidth issues when we use multiple HDMI out and a full speed status/UI display, we might want to consider roping in RGA3 to do the FBC encoding for us. This would add at least 1.5x the memory bandwidth for the creation of the compressed fb, but this might save 50% of bandwidth for each of the users (rought 1.75x). This all depends on whether we are scaling for the status/ui display, and on how memory bandwidth usage improves with the VEPU580 when using FBC.
+Since the HDMIRX does not do FBC, we might consider using the RGA3 (2d engine) to do fbc for us. But this gives us only limited direct bandwidth advantage, unless the advantage of scaling and media encoding is extreme. And this adds latency to the displayed picture. With the A20 we were able to get FullHD with with a max 2 frames delay (wait until the buffer is full, then flip and wait for the display engine to do its thing with the new buffer, which could also be a frame out), we should be able to match that if we have direct control of both engines. Latency kills RGA3 as a viable option to get FBC.
 
 ## Memory size calculation
 
@@ -97,11 +97,11 @@ For display, 3 buffers will at least have to be used, so 3 frames need to remain
 
 The VEPU580 is very flexible, so only the original capture data needs to be kept around. We do need to budget for at least two groups of pictures being occupied by the video encoder. So absolute worst case is twice 30 frames.
 
-The displays and media encoder might not be in sync, so 64 is a nice round number for buffers to be kept around. 64frames UHD frames at RGB888 comes in at 64*24.3MiB or 1518.75MiB. Easy.
+The displays and media encoder might not be in sync, so 64 is a nice round number for buffers to be kept around. 64frames UHD frames at RGB888 comes in at 64*24.3MiB or 1518.75MiB. So we easily have room to spare.
 
 ## Memory bandwidth calculation.
 
-Since the captured data is stored in RAM, we only calculate the RAM bandwidth used, the same bandwidth will of course be used on the AXI bus.
+Since the captured data is all stored in RAM, we only calculate the RAM bandwidth used, the same bandwidth will of course be used on the AXI bus.
 
 For capture, at the HDMI-Rx side, at 60Hz, we use 1423.83MiBps. No FBC possible.
 
@@ -113,12 +113,9 @@ For media encoding, we use 30 frames per second, so 711.91MiBps. The created com
 
 On the Allwinner A20, i was able to abuse the video encoder thumbnail function (originally meant for JPEG) to generate a thumbnail for the status display. This sadly increased frame processing time noticeably, but it gave us a 1x, 2x, 4x scaled down picture ready for use on the status display. Whether this is also possible on rk3588 for H264/H265/VP9 encoding, and what the effect on processing time and memory bandwidth, remains to be seen.
 
-lpDDR4 has a theoretical bandwidth of 4266MiBps per channel. With a single display, we have 2.5 * 60 * 24.3MiB = 3645.0, which is pretty close to the bandwidth of single channel DRAM controller already. If we then want a full resolution, full rate status/ui display, we have 3.5 * 60 * 24.3MiB
+lpDDR4 has a theoretical bandwidth of 4266MiBps per channel. With a single display, we have 2.5 * 60 * 24.3MiB = 3645.0MiBps, which is pretty close to the bandwidth of single channel DRAM controller already. If we then want a full resolution, full rate status/ui display, we have 3.5 * 60 * 24.3MiB = 5103.0MiBps. Add scaling, and it will be much worse. Another HDMI projector showing the same picture would bump this to 6561.0MiBps, getting awfully close to max available bandwidth again.
 
-RK3588 seems to require a minimum of 2 channels for its DRAM controller. So we should have 
-
-
-Even at RGB888 UHD we fully saturate a single DDR4 channel since we use at least 5GiBps and lpDDR4 only supports 4.2GiBps. So we need to use at least a two channel board to have sufficient bandwidth to support UHD.
+RK3588 seems to require a minimum of 2 channels for its DRAM controller. This matches our needs.
 
 # Audio
 
