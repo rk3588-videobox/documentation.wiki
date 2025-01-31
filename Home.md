@@ -123,6 +123,8 @@ RK3588 seems to require a minimum of 2 channels for its DRAM controller. This ma
 
 We can relatively easily achieve balanced audio by attaching the requisite balanced line drivers and receivers, and peripheral support to standard audio codecs. There is a [THAT Corp design note](https://github.com/rk3588-videobox/documentation/blob/master/audio/thatcorp/dn140.pdf) describing possible setups, even including phantom power.
 
+Or we could include high quality DAC/ADCs which are already differential, like the AK5538VN/AK5558VN.
+
 ## 48V phantom power
 
 The Sennheiser AVX microphones (as now owned in bulk by FOSDEM) needs 48V phantom power so they power on/off automatically when "the camera" is turned on/off.
@@ -131,16 +133,14 @@ Do we want to be able to control the whole phantom power supply through a gpio, 
 
 ## Available channels
 
-Both the RK5388 has no built in analog audio in or out and depends on external codecs. The Radxa and Firefly boards use the [ES8316](http://everest-semi.com/pdf/ES8316%20PB.pdf), and [ES8388](https://dl.radxa.com/rock2/docs/hw/ds/ES8388%20user%20Guide.pdf) audio codecs respectively. Both have 2 ADC and 2 DACs and thus provide 2 channel input and 2 channel output.
+Both the RK5388 has no built in analog audio in or out and depends on external codecs. The Radxa and Firefly boards use the [ES8316](http://everest-semi.com/pdf/ES8316%20PB.pdf), and [ES8388](https://dl.radxa.com/rock2/docs/hw/ds/ES8388%20user%20Guide.pdf) audio codecs respectively. Both have 2 ADC and 2 DACs and thus 2 channels in each direction, and thus use 1 input and 1 output i2s connection.
 
-We could also just replace these chips with a 4 ADC and 4 DAC devices, like the [Asahi Kasei AK4619](https://www.mouser.de/datasheet/2/1431/ak4619vn_en_datasheet-3010069.pdf) codec, and get 4 microphones attached. The RK3588 has 4 I2S blocks, 2 with 8 in and out, and 2 with 2 in and out, we are an actual order of magnitude overprovisioned there.
+The RK3588 has I2S0 which seems to not be multiplexed with anything important. This can provide 2 I2S out connections, and 2 I2S in, and a further pair of pins which are multiplex-able between in or out.
+
+We could therefore combine an 8 channel ADC like the AK5538VN with a 4 channel DAC like the AK4452VN, but this leaves the amplification to us. Or we can try to use the a 6 channel-in and 8 channel out codec, and ignore two out channels. Or we can use a a 4-4 codec like the AK4619.
 
 ## DMX-512
 
 Adding a dual-channel DMX-512 port (5-pin XLR) might further increase the customer base of this device.
 
 The opendmx device is basically a FTDI usb-to-parallel converter attached to a maxim (now Analog devices) RS485 transceiver. Investigate whether we can use one of the many built in UARTs, or other IO for this. Worst case scenario, we attach this to a usb bus.
-
-## Testing hardware
-
-The FireFly board exposes an abused PCI-Express 16x connector that exposes headphone and mic outputs.
